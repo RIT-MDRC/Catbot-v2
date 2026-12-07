@@ -8,7 +8,7 @@ Multiple devices being deployed to, currently one Raspberry Pi for most compute,
 - Language: Primarily Rust, with C++ and Python nodes when needed.
 - Build Scripting: Justfile
 
-## File Layout
+## Repo Layout
 
 ### Interfaces
 This directory is where we define our protobufs, as well as a yaml file for topics that we can use to codegen typed helpers later.
