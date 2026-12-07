@@ -112,15 +112,21 @@ Deploying to individual devices is done with the justfile, depending on the devi
 > [!NOTE]
 > On the Orin with the ZED depth cam, the CUDA stuff for perception is only officially available through JetPack, and the ZED SDK requires a specific JetPack version, so we need to build those nodes on the Orin.
 
+All devices are given static IPs on the router to communicate with each other, as well as mDNS hostnames for connecting externally for deploy and dev. Static IPs are better for node-to-node traffic since they don't rely on an mDNS service working properly, which can be spotty.
+
+> [!NOTE]
+> This networking setup is for the test bench and will likely change when the bot moves off of it. Specifically if we remove the external router
+
 ```
 deploy/
     zenoh/
         router.json5 # config for zenoh daemon to allow for discovery
         peer.json5 # config for standard nodes, binds to random port since the router handles discovery, shared mem enabled, multicast scouting disabled
+        dev.json5 # config for dev laptops, client mode so it talks only to router, for inspecting topics and dashboards
     pi/
         catbot.target # group unit for restarting everything
-        catbot-zenohd.service # individual node systemd services
-        catbot-drive.service
+        catbot-zenohd.service # router service, only runs on the Pi
+        catbot-drive.service # individual node systemd services
         catbot-imu.service
         setup.sh # one-time setup, pkg install, etc, NOT deploy script
     jetson/
