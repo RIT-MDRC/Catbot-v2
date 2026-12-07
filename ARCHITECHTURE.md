@@ -107,10 +107,10 @@ python/
 
 ### Deploy
 
-Deploying to individual devices is done with the justfile, depending on the device it will either build on the dev machine and rsync the binary over, or it will build on the remote machine after rsyncing the code (see below for reasoning). Then it will rsync the systemd units and start them
+Deploying to individual devices is done with the justfile, depending on the device it will either build on the dev machine and rsync the binary over, or it will build on the remote machine after rsyncing the code (see note). Then it will rsync the systemd units and restart `catbot.target`.
 
 > [!NOTE]
-> On the Orin with the ZED depth cam, it's more convenient to have the closed source sdk on the Orin, and build there, rather than need it installed on any dev machine, which can't really be done with devshells
+> On the Orin with the ZED depth cam, the CUDA stuff for perception is only officially available through JetPack, and the ZED SDK requires a specific JetPack version, so we need to build those nodes on the Orin.
 
 ```
 deploy/
