@@ -146,6 +146,12 @@ All devices are given static IPs on the router to communicate with each other, a
 
 ### On-Device Layout
 
+Each time we deploy we create a new release folder of the format `YYYYMMDD-HHMM-HASH`, with an optional `-dirty` if it was deployed from a dirty git tree. Anything that needs building is built inside the new release first, so a failed build leaves the old release running.
+
+To activate it, we stop `catbot.target` (so nodes removed in the new release don't keep running), point `previous` at the old release and `current` at the new one, which updates the symlinks in `/etc/systemd/system` because those point at current. We also create new symlinks for any new nodes, delete symlinks left dangling by removed nodes, reload systemd's daemon, and start `catbot.target`. Rollbacks activate `previous` (or any release still in `releases/`) the same way.
+
+Keep some number of versions, delete anything older, but never `current` or `previous`. `zenohd` is not part of a release, it is installed once by `setup.sh`, so rollbacks never change the router.
+
 ```
 /opt/catbot/
     releases/
