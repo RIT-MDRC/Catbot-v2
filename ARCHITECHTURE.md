@@ -12,6 +12,7 @@ Multiple devices being deployed to, currently one Raspberry Pi for most compute,
 ### Interfaces
 This directory is where we define our protobufs, as well as a yaml file for topics that we can use to codegen typed helpers later.
 
+Folders mirror the proto packages, so `catbot/drive/cmd.proto` will declare `package catbot.drive`.
 Folders miorror the proto packages, so `catbot/drive/cmd.proto` will declare `package catbot.drive`.
 
 ```
