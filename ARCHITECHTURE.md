@@ -6,6 +6,7 @@ Multiple devices being deployed to, currently one Raspberry Pi for most compute,
 
 - Middleware: Zenoh for transit, Protobufs for encoding.
 - Language: Primarily Rust, with C++ and Python nodes when needed.
+- Build Scripting: Justfile
 
 ## File Layout
 
@@ -102,4 +103,30 @@ python/
         perception/ # One package per node, ML deps (torch, tensorrt) stay scoped to the node that needs them
             pyproject.toml
             src/perception/__main__.py
+```
+
+### Deploy
+
+Deploying to individual devices is done with the justfile, depending on the device it will either build on the dev machine and rsync the binary over, or it will build on the remote machine after rsyncing the code (see below for reasoning). Then it will rsync the systemd units and start them
+
+> [!NOTE]
+> On the Orin with the ZED depth cam, it's more convenient to have the closed source sdk on the Orin, and build there, rather than need it installed on any dev machine, which can't really be done with devshells
+
+```
+deploy/
+    zenoh/
+        router.json5 # config for zenoh daemon to allow for discovery
+        peer.json5 # config for standard nodes, binds to random port since the router handles discovery, shared mem enabled, multicast scouting disabled
+        dev.json5 # config for dev laptops, client mode so it talks directly to router, for inspecting topics and dashboards
+    pi/
+        catbot.target # group unit for restarting everything
+        catbot-zenohd.service # individual node systemd services
+        catbot-drive.service
+        catbot-imu.service
+        setup.sh # one-time setup, pkg install, etc, NOT deploy script
+    jetson/
+        catbot.target
+        catbot-zed.service
+        catbot-perception.service
+        setup.sh
 ```
