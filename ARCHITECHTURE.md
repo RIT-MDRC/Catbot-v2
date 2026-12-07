@@ -107,15 +107,7 @@ python/
 
 ### Deploy
 
-Deploying to individual devices is done with the justfile, depending on the device it will either build on the dev machine and rsync the binary over, or it will build on the remote machine after rsyncing the code (see note). Then it will rsync the systemd units and restart `catbot.target`.
-
-> [!NOTE]
-> On the Orin with the ZED depth cam, the CUDA stuff for perception is only officially available through JetPack, and the ZED SDK requires a specific JetPack version, so we need to build those nodes on the Orin.
-
-All devices are given static IPs on the router to communicate with each other, as well as mDNS hostnames for connecting externally for deploy and dev. Static IPs are better for node-to-node traffic since they don't rely on an mDNS service working properly, which can be spotty.
-
-> [!NOTE]
-> This networking setup is for the test bench and will likely change when the bot moves off of it. Specifically if we remove the external router
+Device-specific zenoh configs, systemd units and one-time setup scripts. See [Deployment](#deployment) for how they're used.
 
 ```
 deploy/
@@ -135,3 +127,54 @@ deploy/
         catbot-perception.service
         setup.sh
 ```
+
+## Deployment
+
+### Build & Deploy
+
+Deploying to individual devices is done with the justfile, depending on the node it will either build on the dev machine and rsync the binary over, or it will build on the remote machine after rsyncing the code (see note). The systemd units are rsynced as part of the release, then the release is activated by pointing `current` at it and restarting `catbot.target`.
+
+> [!NOTE]
+> On the Orin with the ZED depth cam, the CUDA stuff for perception is only officially available through JetPack, and the ZED SDK requires a specific JetPack version, so we need to build those nodes on the Orin.
+
+### Networking
+
+All devices are given static IPs on the router to communicate with each other, as well as mDNS hostnames for connecting externally for deploy and dev. Static IPs are better for node-to-node traffic since they don't rely on an mDNS service working properly, which can be spotty.
+
+> [!NOTE]
+> This networking setup is for the test bench and will likely change when the bot moves off of it. Specifically if we remove the external router
+
+### On-Device Layout
+
+```
+/opt/catbot/
+    releases/
+        20261207-1412-fc447f6/
+        20261207-1630-a1b2c3d/
+            bin/
+                catbot-drive
+                catbot-imu
+            src/
+                interfaces/
+                cpp/
+                python/
+            etc/zenoh/
+                router.json5
+                peer.json5
+            units/
+                catbot.target
+                catbot-zenohd.service
+                catbot-drive.service
+                catbot-imu.service
+    current -> releases/20261207-1630-a1b2c3d
+    previous -> releases/20261207-1412-fc447f6
+
+/etc/systemd/system/
+    catbot.target -> /opt/catbot/current/units/catbot.target
+    catbot-zenohd.service -> /opt/catbot/current/units/catbot-zenohd.service
+    catbot-drive.service -> /opt/catbot/current/units/catbot-drive.service
+    catbot-imu.service -> /opt/catbot/current/units/catbot-imu.service
+```
+
+> [!NOTE]
+> How a node is built is decided per-node, not per-device. Nodes built on the dev machine are rsynced into `bin/`, while nodes that need to be built on the device have their code rsynced into `src/` and are built there, with build output (CMake build dir, Python venv) staying inside `src/`. A release only contains the folders it needs, so a device with no on-device builds has no `src/`.
