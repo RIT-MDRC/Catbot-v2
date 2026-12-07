@@ -24,3 +24,33 @@ interfaces/
             vision/obstacles.proto
 ```
 
+`topics.yaml` allows us to codegen typed helpers later, with predefined priority, reliability, etc
+
+```yaml
+# topics.yaml
+topics:
+  drive_cmd:
+    key: catbot/drive/cmd
+    type: catbot.drive.DriveCmd
+    kind: pub            # pub | query
+    reliability: reliable
+    priority: real_time  # maps to zenoh Priority
+
+  imu:
+    key: catbot/sensors/imu
+    type: catbot.sensors.Imu
+    kind: pub
+    reliability: best_effort
+
+  obstacles:
+    key: catbot/vision/obstacles
+    type: catbot.vision.Obstacles
+    kind: pub
+    reliability: best_effort
+
+  set_param:
+    key: catbot/params/**
+    request: catbot.common.SetParamRequest
+    reply: catbot.common.SetParamReply
+    kind: query
+```
