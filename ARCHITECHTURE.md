@@ -117,7 +117,6 @@ deploy/
     zenoh/
         router.json5 # config for zenoh daemon to allow for discovery
         peer.json5 # config for standard nodes, binds to random port since the router handles discovery, shared mem enabled, multicast scouting disabled
-        dev.json5 # config for dev laptops, client mode so it talks directly to router, for inspecting topics and dashboards
     pi/
         catbot.target # group unit for restarting everything
         catbot-zenohd.service # individual node systemd services
