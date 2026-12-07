@@ -4,7 +4,7 @@
 
 Multiple devices being deployed to, currently one Raspberry Pi for most compute, and one Jetson Orin for ML and other compute-heavy tasks.
 
-- Middleware: Zenoh for transit, Protobufs for encoding.
+- Middleware: Zenoh for transit, Primarily Protobufs for encoding, raw bytes with shared memory may be used for large data like images.
 - Language: Primarily Rust, with C++ and Python nodes when needed.
 - Build Scripting: Justfile
 
