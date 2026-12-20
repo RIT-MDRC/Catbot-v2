@@ -8,6 +8,27 @@ Multiple devices being deployed to, currently one Raspberry Pi for most compute,
 - Language: Primarily Rust, with C++ and Python nodes when needed.
 - Build Scripting: Justfile
 
+## Design Constraints
+
+Carried over from the previous version of the codebase; this monorepo rewrite changes how the code is organized and built, not these constraints or the node responsibilities below. These drive both which node runs where and how much each one is allowed to do:
+
+1. **Heartbeat / health everywhere.** Each device runs a supervisor node that tracks process health and hardware state, and the Pi and Orin supervisors report to each other so either side can detect a dead or unreachable peer.
+2. **The Pi fails safe.** The Pi supervisor runs a state machine; if the Pi considers itself in an invalid state it stops running anything else rather than guessing. This is deliberately the simplest, most conservative part of the codebase because it's the part closest to the hardware (motors, CAN bus).
+3. **Keep the Pi dumb.** Heavy workloads (ML, depth/vision processing) are pushed onto the Orin so the Pi's responsibilities, and the amount of code that can go wrong next to the hardware, stay minimal.
+
+### Nodes by Device
+
+**Orin** (perception / compute)
+- Supervisor: heartbeats all Orin nodes, reports to the Pi supervisor, checks network status and clock drift against the Pi
+- Policy worker
+- Ground detection
+- Depth camera & IMU
+- Foxglove bridge
+
+**Pi** (hardware-facing / safety-critical)
+- Supervisor: runs pre-scripts, owns the state machine described above
+- Foundation: encoder feedback, motor heartbeat tracking, sends CAN communications
+
 ## Repo Layout
 
 All source code lives under `src/`, mirrored by a `tests/` directory of the same shape, keeping the repo root to just `src/`, `tests/`, `deploy/` and top-level docs/tooling.
